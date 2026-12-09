@@ -539,25 +539,26 @@ body.guided-quiz-active .toolbar .controls{pointer-events:none}
 .guided-quiz .q-feedback:empty{visibility:hidden}
 .guided-quiz .q-feedback[data-state="right"]{background:#e5f6f3;border-color:#087067}
 .guided-quiz .q-feedback[data-state="wrong"]{background:#fff0e7;border-color:#a93f14}
-.q-result{margin-inline:auto;text-align:center;animation:q-arrive 380ms ease both}
+.q-result{margin-inline:auto;text-align:center;animation:q-arrive 180ms ease both}
 .q-check{display:grid;place-items:center;width:84px;height:84px;margin:0 auto 18px;border-radius:50%;color:#087067;background:#e5f6f3;font-size:48px;animation:q-check 440ms ease both}
 .guided-quiz .q-result h3{font-size:47px;margin-bottom:19px}
 .q-result dl{display:flex;justify-content:center;gap:80px;margin:0 0 17px}
 .q-result dt{font-size:22px;color:#46566f}
 .q-result dd{font-size:43px;color:#2458a8;margin:0}
 .guided-quiz .q-result p{font-size:21px}
-.q-step:not([hidden]){animation:q-arrive 240ms ease both}
+.q-step:not([hidden]){animation:q-arrive 140ms ease both}
 .q-summary{flex:1}
 .guided-quiz .q-summary p+p{margin-top:16px}
+.q-feedback .q-next-question{display:inline-block;margin:4px 0 0 12px;padding:5px 12px;font-size:inherit;border-radius:5px}
 @keyframes q-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @keyframes q-check{from{opacity:0;transform:scale(.72)}to{opacity:1;transform:scale(1)}}
 @media(prefers-reduced-motion:reduce){.q-result,.q-check,.q-step:not([hidden]){animation:none}}
 
 .q-step.q-split{max-width:none}
 .guided-quiz .q-launch-message{min-height:28px;margin-top:8px;font-size:17px;color:#46566f}
-.q-start.q-leaving{animation:q-leave-intro 620ms ease-in-out both}
+.q-start.q-leaving{animation:q-leave-intro 120ms ease-in-out both}
 @keyframes q-leave-intro{0%,35%{opacity:1;transform:none}100%{opacity:0;transform:translateY(-7px)}}
-.q-step.q-first-step:not([hidden]){animation-duration:680ms}
+.q-step.q-first-step:not([hidden]){animation-duration:140ms}
 .q-progress-track{display:block;width:min(320px,100%);height:5px;margin:0 0 18px;border:0;border-radius:5px;overflow:hidden;accent-color:#2458a8}
 .q-check{background:#fff0d9;color:#925009}
 .q-check svg{width:49px;height:49px;display:block}
@@ -704,6 +705,7 @@ body.guided-quiz-active .toolbar .controls{pointer-events:none}
   font-size:17px;line-height:1.52;
 }
 .info-window[open] {animation:info-enter 240ms ease both}
+.info-window[open]:has([data-quiz-flow]) {animation-duration:140ms}
 .info-window::backdrop {background:#0f172a85}
 .info-window-head {display:flex;align-items:center;justify-content:space-between;gap:16px;padding:18px clamp(16px,4vw,30px);border-bottom:1px solid #d7deea;background:white;position:sticky;top:0;z-index:1}
 .info-window-head h3 {font-size:clamp(20px,3.3vw,27px);line-height:1.22;margin:0;outline:none}
@@ -1824,7 +1826,7 @@ document.addEventListener('click',event=>{
   if(motion)showFirst();
   else{
    intro.classList.add('q-leaving');
-   setTimeout(showFirst,620);
+   setTimeout(showFirst,120);
   }
   return;
  }
@@ -1846,8 +1848,14 @@ document.addEventListener('click',event=>{
  if(!correct)return;
  state.waiting=true;
  const elapsed=performance.now()-state.started;
- step.querySelectorAll('button').forEach(el=>el.disabled=true);
- setTimeout(()=>{
+ step.querySelectorAll('[data-quiz-answer]').forEach(el=>el.disabled=true);
+ const advance=document.createElement('button');
+ advance.type='button';
+ advance.className='q-primary q-next-question';
+ advance.textContent=state.index+1<steps.length?'Siguiente pregunta':'Ver resultado';
+ feedback.append(' ',advance);
+ advance.focus({preventScroll:true});
+ advance.addEventListener('click',()=>{
   if(!flow.isConnected)return;
   step.hidden=true;
   state.index++;
@@ -1880,7 +1888,7 @@ document.addEventListener('click',event=>{
     celebrate({...burst,angle:108,origin:{x:.72,y:.57}})
    ]).finally(()=>canvas.remove());
   }
- },Math.max(2300,Math.min(6500,button.dataset.feedback.split(/\s+/).length*170)));
+ },{once:true});
 });
 
 </script></body></html>
